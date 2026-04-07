@@ -1,4 +1,4 @@
-import { FC, useRef, useEffect } from "react";
+import { FC, useRef, useEffect, useCallback } from "react";
 import { useQuery, useMutation } from "@apollo/client";
 import { ChatMessageWithNotificationTypeModel, FriendModel } from "../../models/component.model";
 import { GET_MESSAGES_BY_RECEIVER_ID } from "../../graphql/queries/chatQueries";
@@ -37,7 +37,7 @@ const ChatMessages: FC<ChatMessagesProps> = ({
   const messageContainerRef = useRef<HTMLDivElement>(null);
 
   // Function to update the cache with numberOfUnseenMessages set to 0 for the selected user
-  const updateCacheForSelectedUser = () => {
+  const updateCacheForSelectedUser = useCallback(() => {
     const cachedData = client.readQuery({
       query: GET_USERS_WITH_CHATS,
     });
@@ -60,7 +60,7 @@ const ChatMessages: FC<ChatMessagesProps> = ({
         },
       });
     }
-  };
+  }, [selectedChatUserId]);
 
   const scrollToBottom = () => {
     if (messageContainerRef.current) {
@@ -103,7 +103,7 @@ const ChatMessages: FC<ChatMessagesProps> = ({
     }
   };
 
-  const markMessagesAsSeen = async () => {
+  const markMessagesAsSeen = useCallback(async () => {
     if (!loading && data && data.getMessages) {
       const unseenMessageIds = data.getMessages
         .filter(
@@ -146,13 +146,13 @@ const ChatMessages: FC<ChatMessagesProps> = ({
         }
       }
     }
-  };
+  }, [data, loading, loggedInUserId, markMessagesAsSeenMutation, selectedChatUserId]);
 
   useEffect(() => {
     scrollToBottom();
     markMessagesAsSeen();
     updateCacheForSelectedUser();
-  }, [data]);
+  }, [data, markMessagesAsSeen, updateCacheForSelectedUser]);
 
   if (loading) {
     return (

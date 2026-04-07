@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { DocumentNode } from "graphql";
 import client from "../graphql/apolloClient";
 import { PostModel } from "../models/component.model";

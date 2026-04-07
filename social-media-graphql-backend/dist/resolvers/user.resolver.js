@@ -99,12 +99,10 @@ const userResolver = {
                     userB: user._id,
                     status: "pending",
                 });
-                console.log({ pendingFriendRequests });
                 // Fetch the sender details for each friend request
                 const users = await UserModel.find({
                     _id: { $in: pendingFriendRequests.map((req) => req.userA) },
                 });
-                console.log({ users });
                 // Map each user and set the friendStatus as "pendingByLoggedInUser" and add the friendId
                 const usersWithFriendStatus = users.map((userItem) => {
                     const pendingRequest = pendingFriendRequests.find((request) => request.userA.toString() === userItem._id.toString());
@@ -114,7 +112,6 @@ const userResolver = {
                         friendId: pendingRequest ? pendingRequest._id : null,
                     };
                 });
-                console.log({ usersWithFriendStatus });
                 return usersWithFriendStatus;
             }
             catch (error) {
@@ -375,14 +372,10 @@ const userResolver = {
             }
             try {
                 //Verify the Google token without using any library (replace with your own verification logic)
-                console.log("token ", token);
                 const ticket = await axios.get(`https://www.googleapis.com/oauth2/v1/userinfo?access_token=${token}`);
-                console.log("ticket ", ticket);
                 const { name, email, picture } = ticket.data;
-                console.log("name ", name, email, picture);
                 // Check if the user already exists
                 const existingUser = await UserModel.findOne({ email });
-                console.log("existingUser ", existingUser);
                 if (type === "LOG_IN") {
                     if (existingUser) {
                         // Generate a JWT token for the user

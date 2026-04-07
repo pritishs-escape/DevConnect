@@ -17,7 +17,7 @@ import NotificationsDropdown from "../../pages/notifications/Notifications";
 import { GoHome, GoHomeFill } from "react-icons/go";
 import { BsFillPeopleFill, BsPeople } from "react-icons/bs";
 import { VscAccount } from "react-icons/vsc";
-import { Link, useMatch, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import SearchUserDialog from "../SearchUserDialog/SearchUserDialog";
 import { FIND_USERS_BY_NAME } from "../../graphql/queries/userQueries";
 import { FriendModel } from "../../models/component.model";
@@ -26,6 +26,9 @@ import { JWT_TOKEN_NAME } from "../../lib/constants";
 export function NavigationMenuBar() {
   const [userData, setUserData] = useRecoilState(userDataState);
   const navigate = useNavigate();
+  const location = useLocation();
+  const isHomeActive = location.pathname === "/";
+  const isFriendsActive = location.pathname.startsWith("/friends");
 
   // Your logic to handle user click goes here
   const handleSearchUserClick = (user: FriendModel) => {
@@ -50,7 +53,7 @@ export function NavigationMenuBar() {
   };
 
   return (
-    <NavigationMenu className="border-b-2 h-16">
+    <NavigationMenu className="h-16 border-b border-border/70 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
       <NavigationMenuList className="w-screen flex flex-row justify-between gap-x-1 md:gap-x-2 lg:gap-x-3">
         {/* normal link */}
         <div className="pl-2 lg:px-4 lg:py-2">
@@ -59,7 +62,7 @@ export function NavigationMenuBar() {
             className="flex items-center hover:cursor-pointer"
             onClick={() => navigate("/")}
           >
-            <NavigationMenuLink>
+            <NavigationMenuLink className="rounded-full px-3 py-2 transition-colors hover:bg-accent">
               <BrandLogo />
             </NavigationMenuLink>
           </NavigationMenuItem>
@@ -81,8 +84,13 @@ export function NavigationMenuBar() {
           </NavigationMenuItem>
           <NavigationMenuItem className="px-1 py-2 lg:px-4 lg:py-2 flex items-center">
             <Link to="/">
-              <NavigationMenuLink>
-                {useMatch("/") ? (
+              <NavigationMenuLink
+                className={cn(
+                  "rounded-full px-3 py-2 transition-all hover:bg-accent hover:text-primary",
+                  isHomeActive && "bg-accent text-primary font-semibold"
+                )}
+              >
+                {isHomeActive ? (
                   <GoHomeFill className="md:hidden h-6 w-6" />
                 ) : (
                   <GoHome className="md:hidden h-6 w-6" />
@@ -93,8 +101,13 @@ export function NavigationMenuBar() {
           </NavigationMenuItem>
           <NavigationMenuItem className="px-1 py-2 lg:px-4 lg:py-2 flex items-center">
             <Link to={`/friends`}>
-              <NavigationMenuLink>
-                {useMatch("/friends") ? (
+              <NavigationMenuLink
+                className={cn(
+                  "rounded-full px-3 py-2 transition-all hover:bg-accent hover:text-primary",
+                  isFriendsActive && "bg-accent text-primary font-semibold"
+                )}
+              >
+                {isFriendsActive ? (
                   <BsFillPeopleFill className="md:hidden h-6 w-6" />
                 ) : (
                   <BsPeople className="md:hidden h-6 w-6" />
@@ -111,12 +124,8 @@ export function NavigationMenuBar() {
           </NavigationMenuItem>
           {/* drop down menu for profile*/}
           <NavigationMenuItem className="px-1 py-2 lg:px-4 lg:py-2 flex items-center">
-            <NavigationMenuTrigger className="p-0">
-              {useMatch("/profile") ? (
-                <VscAccount className="md:hidden h-6 w-6" />
-              ) : (
-                <VscAccount className="md:hidden h-6 w-6" />
-              )}
+            <NavigationMenuTrigger className="rounded-full px-3 py-2 bg-transparent hover:bg-accent data-[state=open]:bg-accent">
+              <VscAccount className="md:hidden h-6 w-6" />
               <p className="hidden md:block">Profile</p>
             </NavigationMenuTrigger>
             <NavigationMenuContent>
@@ -180,7 +189,9 @@ export function NavigationMenuBar() {
           </NavigationMenuItem>
           {/* drop down menu for notification TODO: make a separate component Notifications*/}
           <NavigationMenuItem className="px-1 py-2 lg:px-4 lg:py-2 flex items-center">
-            <NotificationsDropdown />
+            <div className="rounded-full p-2 transition-all hover:bg-accent hover:text-primary">
+              <NotificationsDropdown />
+            </div>
           </NavigationMenuItem>
         </div>
       </NavigationMenuList>

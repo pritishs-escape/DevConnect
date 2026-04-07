@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Outlet, useNavigate } from "react-router";
+import { Navigate, Outlet, useNavigate } from "react-router";
 import { NavigationMenuBar } from "../../components/navbar";
 import { JWT_TOKEN_NAME } from "../../lib/constants";
 import { useQuery } from "@apollo/client";
@@ -11,20 +11,26 @@ import { userDataState } from "../../lib/recoil/atom";
 import { useToast } from "../../components/ui/use-toast";
 import Chat from "../chat";
 
+interface GraphQLResultErrorLike {
+  networkError?: {
+    result?: {
+      errors?: Array<{ message?: string }>;
+    };
+  };
+}
+
 const WithNav = () => {
   const navigate = useNavigate();
-  const user = useRecoilValue(userDataState)
+  const user = useRecoilValue(userDataState);
   const setUserData = useSetRecoilState(userDataState);
   const token = localStorage.getItem(JWT_TOKEN_NAME);
 
   const { toast } = useToast();
 
-  const { data, error } = useQuery(LOGGEDIN_USER, {fetchPolicy: user._id ? "cache-only" : "no-cache"});
-
-  if (!token) {
-    navigate("/signin");
-    return;
-  }
+  const { data, error } = useQuery(LOGGEDIN_USER, {
+    fetchPolicy: user._id ? "cache-only" : "no-cache",
+    skip: !token,
+  });
 
   useEffect(() => {
     // Update the Recoil atom with the logged-in user data if it exists
@@ -32,11 +38,11 @@ const WithNav = () => {
       const userDataReceived = data.me;
       setUserData(userDataReceived);
     }
-  }, [data]);
+  }, [data, setUserData]);
 
   useEffect(() => {
     if (error) {
-      const e = error as any;
+      const e = error as GraphQLResultErrorLike;
       const errorMessage =
         e?.networkError?.result?.errors?.[0]?.message ??
         "An unknown error occurred.";
@@ -47,7 +53,11 @@ const WithNav = () => {
       });
       navigate("/signin");
     }
-  }, [error]);
+  }, [error, navigate, toast]);
+
+  if (!token) {
+    return <Navigate to="/signin" replace />;
+  }
 
   return (
     <div className="h-full flex flex-col w-full overflow-hidden">

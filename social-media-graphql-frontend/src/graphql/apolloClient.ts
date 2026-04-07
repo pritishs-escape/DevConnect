@@ -5,13 +5,22 @@ import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
 import { createClient } from 'graphql-ws'
 import { getMainDefinition } from "@apollo/client/utilities";
 
+const graphqlUrl = import.meta.env.VITE_BACKEND_GRAPHQL_URL;
+const wsGraphqlUrl = import.meta.env.VITE_BACKEND_WS_GRAPHQL_URL;
+
+if (!graphqlUrl || !wsGraphqlUrl) {
+  throw new Error(
+    "Missing backend env vars. Set VITE_BACKEND_GRAPHQL_URL and VITE_BACKEND_WS_GRAPHQL_URL."
+  );
+}
+
 const httpLink = createHttpLink({
-  uri: import.meta.env.VITE_BACKEND_GRAPHQL_URL,
+  uri: graphqlUrl,
 });
 
 // Create a WebSocket link
 const wsLink = new GraphQLWsLink(createClient({
-  url: import.meta.env.VITE_BACKEND_WS_GRAPHQL_URL,
+  url: wsGraphqlUrl,
 }));
 
 const errorLink = onError(({ graphQLErrors, networkError }) => {
@@ -24,7 +33,7 @@ const errorLink = onError(({ graphQLErrors, networkError }) => {
     );
   if (networkError) {
     console.log(`[Network error]: ${networkError}`)
-  };
+  }
 });
 
 // Use split to route queries and mutations to HTTP, and subscriptions to WebSocket

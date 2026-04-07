@@ -13,6 +13,7 @@ import { profileFormModelData } from "../../lib/constants";
 import { useMutation } from "@apollo/client";
 import { UPDATE_USER } from "../../graphql/queries/userQueries";
 import { useToast } from "../ui/use-toast";
+import type { ApolloError } from "@apollo/client";
 
 const ProfileInfoCard: React.FC<ProfileInfoCardProps> = ({
   profileId,
@@ -75,10 +76,13 @@ const ProfileInfoCard: React.FC<ProfileInfoCardProps> = ({
         title: "Profile update successful",
         description: "You have successfully updated your profile",
       });
-    } catch (e: any) {
+    } catch (e: unknown) {
       // Handle error
+      const apolloError = e as ApolloError & {
+        networkError?: { result?: { errors?: Array<{ message?: string }> } };
+      };
       const errorMessage =
-        e?.networkError?.result?.errors?.[0]?.message ??
+        apolloError?.networkError?.result?.errors?.[0]?.message ??
         "An unknown error occurred.";
       toast({
         variant: "destructive",

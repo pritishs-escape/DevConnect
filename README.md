@@ -1,6 +1,6 @@
-# Developea: 🌐 Social Media Platform for Developers
+# DevConnect: 🌐 Social Media Platform for Developers
 
-Welcome to Developea, your one-stop social media platform crafted for developers! This project encompasses both backend and frontend implementations utilizing GraphQL, creating an immersive experience for all things tech and connection.
+Welcome to DevConnect, your one-stop social media platform crafted for developers! This project encompasses both backend and frontend implementations utilizing GraphQL, creating an immersive experience for all things tech and connection.
 
 ## Key Features
 
@@ -33,7 +33,7 @@ The repository is organized into two main sections:
 
 ## Live Demo
 
-Explore the live project at [https://developea.vercel.app](https://developea.vercel.app). Note that the full real-time experience may not be fully captured due to hosting specifics.
+Explore the live project at [https://devconnect.vercel.app](https://devconnect.vercel.app). Note that the full real-time experience may not be fully captured due to hosting specifics.
 
 ## Contributing
 
@@ -41,7 +41,7 @@ Contributions are more than welcome! If you'd like to enhance this project, feel
 
 ## Future Plans
 
-Developea is evolving! Stay tuned for the next version, set to revolutionize the developer social media landscape. It's geared up to become the ultimate hub for tech enthusiasts. Keep your eyes peeled for updates!
+DevConnect is evolving! Stay tuned for the next version, set to revolutionize the developer social media landscape. It's geared up to become the ultimate hub for tech enthusiasts. Keep your eyes peeled for updates!
 
 ---
 

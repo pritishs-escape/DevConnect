@@ -6,19 +6,20 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "compile": "tsc",
-    "start": "npm run compile && node --es-module-specifier-resolution=node  ./dist/index.js",
-    "dev": "npm run compile && nodemon --es-module-specifier-resolution=node  ./dist/index.js",
-    "dev:start": "ts-node ./src/index.ts"
+    "start": "npm run compile && node --experimental-specifier-resolution=node ./dist/index.js",
+    "dev": "npm run compile && nodemon --exec \"node --experimental-specifier-resolution=node\" ./dist/index.js",
+    "dev:start": "node --loader ts-node/esm --experimental-specifier-resolution=node ./src/index.ts"
   },
   "type": "module",
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@apollo/server": "^4.8.1",
+    "@as-integrations/express4": "^1.1.2",
+    "@apollo/server": "^5.5.0",
     "@graphql-tools/schema": "^10.0.0",
     "axios": "^1.4.0",
-    "bcrypt": "^5.1.0",
+    "bcrypt": "^6.0.0",
     "body-parser": "^1.20.2",
     "cors": "^2.8.5",
     "date-fns": "^2.30.0",
@@ -32,7 +33,7 @@
     "lodash": "^4.17.21",
     "lowdb": "^6.0.1",
     "mongoose": "^7.4.0",
-    "nanoid": "^4.0.2",
+    "nanoid": "^5.1.7",
     "nodemon": "^3.0.1",
     "ts-node": "^10.9.1",
     "ws": "^8.13.0"

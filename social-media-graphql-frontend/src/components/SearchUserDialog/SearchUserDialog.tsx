@@ -9,12 +9,18 @@ import { ScrollArea } from "../ui/scroll-area";
 import AvatarLogo from "../avatar/AvatarLogo";
 import NoResultFoundLottie from "../lottie/NoResultFoundLottie";
 import CodeLoading from "../lottie/CodeLoading";
+import { DocumentNode } from "graphql";
+import { FriendModel } from "../../models/component.model";
 
 interface SearchUserDialogProps {
-  onUserClick: (user: any) => void; // Adjust the type according to your FriendModel
-  query: any; // The GraphQL query
-  queryVariables?: any; // The variables for the query
+  onUserClick: (user: FriendModel) => void;
+  query: DocumentNode;
+  queryVariables?: Record<string, unknown>;
   textInputVariableName: string; // The variable name for the text input
+}
+
+interface FindUsersByNameQueryData {
+  findUsersByName: FriendModel[];
 }
 
 const SearchUserDialog: FC<SearchUserDialogProps> = ({
@@ -37,7 +43,7 @@ const SearchUserDialog: FC<SearchUserDialogProps> = ({
   }, [searchInput]);
 
   // Use useLazyQuery to execute the query when debouncedSearchInput changes
-  const [searchUsers, { loading, data }] = useLazyQuery(query);
+  const [searchUsers, { loading, data }] = useLazyQuery<FindUsersByNameQueryData>(query);
 
   useEffect(() => {
     if (debouncedSearchInput !== "") {
@@ -97,9 +103,7 @@ const SearchUserDialog: FC<SearchUserDialogProps> = ({
           )}{" "}
           {data &&
             data.findUsersByName.map(
-              (
-                user: any // Adjust the type according to your FriendModel
-              ) => (
+              (user: FriendModel) => (
                 <DialogTrigger key={user._id} asChild className="mb-2 md:mb-3">
                   <div
                     onClick={() => {

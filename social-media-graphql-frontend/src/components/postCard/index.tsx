@@ -13,6 +13,7 @@ import { GET_POST_BY_ID, UPDATE_POST } from "../../graphql/queries/postQueries";
 import EditDialog from "../EditDialog/EditDialog";
 import { useToast } from "../ui/use-toast";
 import client from "../../graphql/apolloClient";
+import type { ApolloError } from "@apollo/client";
 
 interface PostCardProps {
   data: PostModel;
@@ -50,7 +51,7 @@ const PostCard: FC<PostCardProps> = ({
 
   // Define state for form data
   const [formData, setFormData] = useState<Record<string, string>>({
-    message: data?.message!,
+    message: data.message,
   });
 
   // Handle form data change
@@ -92,11 +93,14 @@ const PostCard: FC<PostCardProps> = ({
         title: "Post updated successful",
         description: "You have successfully updated your Post",
       });
-    } catch (e: any) {
+    } catch (e: unknown) {
       // Handle error
+      const apolloError = e as ApolloError & {
+        networkError?: { result?: { errors?: Array<{ message?: string }> } };
+      };
       console.error("Error updating post:", e);
       const errorMessage =
-        e?.networkError?.result?.errors?.[0]?.message ??
+        apolloError?.networkError?.result?.errors?.[0]?.message ??
         "An unknown error occurred.";
       toast({
         variant: "destructive",

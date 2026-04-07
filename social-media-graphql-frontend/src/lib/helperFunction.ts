@@ -13,7 +13,7 @@ import {
 const cloudinaryEndPoint: string = import.meta.env.VITE_CLOUDINARY_ENDPOINT;
 
 interface CloudinaryResponse {
-  url: any;
+  url: string;
   public_id: string;
   secure_url: string;
 }

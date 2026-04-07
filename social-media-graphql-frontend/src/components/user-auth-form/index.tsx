@@ -1,4 +1,5 @@
 import React, { useCallback, useState } from "react";
+import type { FormEvent } from "react";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import { Label } from "../ui/label";
@@ -29,7 +30,16 @@ interface FormValues {
   email: string;
   password: string;
   name?: string;
-  avatar?: File;
+  avatar?: File | string;
+}
+
+interface GraphQLResultErrorLike {
+  networkError?: {
+    result?: {
+      errors?: Array<{ message?: string }>;
+    };
+  };
+  message?: string;
 }
 
 const initialFormState: FormValues = {
@@ -51,6 +61,14 @@ export function UserAuthForm({
   const [signin, { loading: signinLoading }] = useMutation(SIGNIN);
 
   const navigate = useNavigate();
+  const getErrorMessage = useCallback((error: unknown) => {
+    const graphQLError = error as GraphQLResultErrorLike;
+    return (
+      graphQLError?.networkError?.result?.errors?.[0]?.message ||
+      graphQLError?.message ||
+      "An unknown error occurred."
+    );
+  }, []);
 
   // Function to handle removing the avatar image
   const handleRemoveAvatar = useCallback(() => {
@@ -66,14 +84,14 @@ export function UserAuthForm({
   }, [setFormValues, toast]);
 
   const handleSubmit = useCallback(
-    async (e: any) => {
+    async (e: FormEvent<HTMLFormElement>) => {
       e.preventDefault();
 
       try {
         if (authType === "signup") {
           // Upload the avatar file to Cloudinary
           let uploadedImageUrl = null;
-          if (formValues.avatar) {
+          if (formValues.avatar && formValues.avatar instanceof File) {
             const cloudinaryResponse = await uploadFileToCloudinary(
               formValues.avatar
             );
@@ -146,10 +164,8 @@ export function UserAuthForm({
         }
         // After successful sign up or sign in, navigate to the appropriate route
         navigate("/");
-      } catch (e: any) {
-        const errorMessage =
-          e?.networkError?.result?.errors?.[0]?.message ??
-          "An unknown error occurred.";
+      } catch (e: unknown) {
+        const errorMessage = getErrorMessage(e);
         toast({
           variant: "destructive",
           title: `Error in ${authType}`,
@@ -166,12 +182,21 @@ export function UserAuthForm({
       formValues.avatar,
       authType,
       navigate,
+      getErrorMessage,
+      setUserData,
+      signin,
+      signup,
+      toast,
     ]
   );
 
   //google login handle failure
   const handleFailure = () => {
-    alert("Login failed");
+    toast({
+      variant: "destructive",
+      title: "Google login failed",
+      description: "Please try again or continue with email/password.",
+    });
   };
 
   //google login
@@ -210,10 +235,8 @@ export function UserAuthForm({
 
       // Navigate to the appropriate route
       navigate("/");
-    } catch (e: any) {
-      const errorMessage =
-        e?.message ??
-        "An unknown error occurred.";
+    } catch (e: unknown) {
+      const errorMessage = getErrorMessage(e);
       toast({
         variant: "destructive",
         title: `Error in ${authType}`,
@@ -232,7 +255,7 @@ export function UserAuthForm({
       <form onSubmit={handleSubmit}>
         <div className="grid gap-2">
           <div className="grid gap-1">
-            <Label className="sr-only" htmlFor="email">
+            <Label className="text-left text-sm font-medium" htmlFor="email">
               Email
             </Label>
             <Input
@@ -256,7 +279,7 @@ export function UserAuthForm({
             />
           </div>
           <div className="grid gap-1">
-            <Label className="sr-only" htmlFor="password">
+            <Label className="text-left text-sm font-medium" htmlFor="password">
               Password
             </Label>
             <Input
@@ -281,7 +304,7 @@ export function UserAuthForm({
           {authType === "signup" && (
             <>
               <div className="grid gap-1">
-                <Label className="sr-only" htmlFor="name">
+                <Label className="text-left text-sm font-medium" htmlFor="name">
                   Name
                 </Label>
                 <Input
@@ -306,7 +329,7 @@ export function UserAuthForm({
               {/* Display the image selector only when no image is selected */}
               {!formValues.avatar && (
                 <div className="grid gap-1">
-                  <Label className="sr-only" htmlFor="avatar">
+                  <Label className="text-left text-sm font-medium" htmlFor="avatar">
                     Avatar
                   </Label>
                   <Input
@@ -328,7 +351,7 @@ export function UserAuthForm({
               )}
               <div className="grid gap-1">
                 {/* Display the selected avatar image */}
-                {formValues.avatar && (
+                {formValues.avatar instanceof File && (
                   <div className="mt-2 flex flex-wrap justify-between items-center border  p-3 rounded-md hover:border-destructive">
                     <div className="flex flex-wrap items-center gap-2">
                       <img
@@ -349,7 +372,11 @@ export function UserAuthForm({
               </div>
             </>
           )}
-          <Button disabled={signupLoading || signinLoading} type="submit">
+          <Button
+            disabled={signupLoading || signinLoading}
+            type="submit"
+            className="bg-sky-500 text-white hover:bg-sky-600"
+          >
             {signupLoading ||
               (signinLoading && (
                 <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />
@@ -375,6 +402,7 @@ export function UserAuthForm({
         type="button"
         disabled={signupLoading || signinLoading}
         onClick={() => login()}
+        className="border-border/80 hover:bg-accent"
       >
         {signupLoading || signinLoading ? (
           <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />

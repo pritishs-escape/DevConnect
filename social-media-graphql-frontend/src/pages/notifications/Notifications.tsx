@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { MdNotifications, MdOutlineNotificationsNone } from "react-icons/md";
 import { useRecoilValue } from "recoil";
 import { userDataState } from "../../lib/recoil/atom";
@@ -58,7 +58,7 @@ const NotificationsDropdown: React.FC = () => {
   }
 
   //handle on bell click
-  const handleBellClick = async (isOutsideClick: boolean) => {
+  const handleBellClick = useCallback(async (isOutsideClick: boolean) => {
     const prevShowNotificationValue = showNotifications;
     //toggle the open state of the notification list
     //when the notification list is already open and user clicks outside
@@ -127,7 +127,7 @@ const NotificationsDropdown: React.FC = () => {
         });
       }
     }
-  };
+  }, [data?.notifications, markNotificationsAsSeen, showNotifications]);
 
   useEffect(() => {
     // Calculate the number of new notifications with the seen value as false
